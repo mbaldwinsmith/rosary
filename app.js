@@ -20,25 +20,65 @@ function mark(links, index) {
     else link.removeAttribute('aria-current');
   });
 }
-function updatePlace() {
-  const edge = Math.max(barHeight + 65, Math.min(200, innerHeight * .32));
-  const current = Math.max(0, sets.findLastIndex(s => s.getBoundingClientRect().top <= edge));
-  const first = current * 5;
-  const group = decades.slice(first, first + 5);
-  const atEnd = Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 1;
-  let index = Math.max(0, group.findLastIndex(d => d.getBoundingClientRect().top <= edge));
-  if (atEnd) {
-    // A tall viewport can fit two final mysteries with the same scroll offset.
-    const target = group.findIndex(d => '#' + d.id === location.hash);
-    index = target >= 0 && group[target].getBoundingClientRect().top >= barHeight - 1 ? target : 4;
-  }
-  mark(tabs, current);
-  mark(jumps, first + index);
+// Explicit jumps take precedence over the scroll position until the reader scrolls.
+let selected = null;
+let anchorY = 0;
+function select(index) {
+  mark(tabs, Math.floor(index / 5));
+  mark(jumps, index);
+  decades.forEach((d, i) => d.classList.toggle('current', i === index));
 }
-new ResizeObserver(() => {barHeight = offsets(); updatePlace();}).observe(bar);
-for (const event of ['scroll','hashchange','resize','pageshow']) addEventListener(event,updatePlace,{passive:true});
-document.fonts.ready.then(updatePlace);
-updatePlace();
+function targetIndex(hash) {
+  const tab = tabs.findIndex(t => t.hash === hash);
+  return tab >= 0 ? tab * 5 : jumps.findIndex(j => j.hash === hash);
+}
+function anchor(hash) {
+  const index = targetIndex(hash);
+  if (index < 0) { selected = null; updatePlace(); return; }
+  selected = hash;
+  select(index);
+  const target = document.getElementById(hash.slice(1));
+  const jump = target.closest('section').querySelector('.jump');
+  const inset = target.matches('article') && getComputedStyle(jump).position === 'sticky'
+    ? jump.offsetHeight : 0;
+  const top = scrollY + target.getBoundingClientRect().top - barHeight - inset - 6;
+  window.scrollTo({top, behavior:'instant'});
+  anchorY = scrollY;
+}
+for (const link of [...tabs, ...jumps]) {
+  link.addEventListener('click', event => {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    anchor(link.hash);
+  });
+}
+function updatePlace() {
+  // Small shifts from rounding must not override a deliberate tap.
+  if (selected && Math.abs(scrollY - anchorY) < 12) return;
+  selected = null;
+  const edge = Math.max(barHeight + 65, Math.min(200, innerHeight * .32));
+  let index = 0;
+  for (let i=0; i<decades.length; i++) {
+    const node = i % 5 === 0 ? sets[i / 5] : decades[i];
+    if (node.getBoundingClientRect().top > edge) break;
+    index = i;
+  }
+  if (Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 1)
+    index = decades.length - 1;
+  select(index);
+}
+addEventListener('scroll', updatePlace, {passive:true});
+addEventListener('hashchange', () => anchor(location.hash));
+function relayout() {
+  barHeight = offsets();
+  if (selected && Math.abs(scrollY - anchorY) < 12) anchor(selected);
+  else updatePlace();
+}
+new ResizeObserver(relayout).observe(bar);
+addEventListener('resize', relayout);
+anchor(location.hash);
+document.fonts.ready.then(relayout);
 
 const code = one('#code');
 const canvas = code.querySelector('canvas');
@@ -64,7 +104,6 @@ function closePlayer() {
   if (!active) return;
   active.closest('article').querySelector('.slot').replaceChildren();
   active.setAttribute('aria-expanded','false');
-  active.textContent = 'Show player';
   active.setAttribute('aria-label',active.dataset.label);
   active = null;
 }
@@ -72,19 +111,29 @@ const buttons = all('[data-song]');
 for (const button of buttons) {
   button.addEventListener('click', () => {
     const closing = active === button;
+    const rowIndex = buttons.indexOf(button);
     closePlayer();
     if (closing || !navigator.onLine) return;
     active = button;
+    selected = null;
     button.setAttribute('aria-expanded','true');
     button.dataset.label = button.getAttribute('aria-label');
-    button.textContent = 'Hide player';
-    button.setAttribute('aria-label',button.dataset.label.replace('Show','Hide'));
+    button.setAttribute('aria-label',button.dataset.label.replace('Show','Close'));
     const frame = document.createElement('iframe');
     frame.title = button.dataset.label.slice(5);
     frame.src = 'https://open.spotify.com/embed/track/' + button.dataset.song;
     frame.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
     button.closest('article').querySelector('.slot').append(frame);
-    if (frame.getBoundingClientRect().bottom > innerHeight) frame.scrollIntoView({block:'center'});
+    const row = button.closest('.music');
+    const bounds = row.getBoundingClientRect();
+    const bottom = frame.getBoundingClientRect().bottom;
+    if (bottom > innerHeight || bounds.top < barHeight + 55) {
+      const move = Math.min(bounds.top - barHeight - 65, bottom - innerHeight + 16);
+      scrollBy(0, move);
+    }
+    selected = jumps[rowIndex].hash;
+    anchorY = scrollY;
+    select(rowIndex);
   });
 }
 

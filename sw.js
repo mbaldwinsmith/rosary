@@ -1,6 +1,6 @@
 // Bump when any local file changes. No cross-origin requests enter this cache.
 const prefix = 'chanted-rosary-' + self.registration.scope + '-';
-const version = prefix + 'v2';
+const version = prefix + 'v3';
 const shell = [
   './index.html', './app.webmanifest', './style.css', './app.js',
   './assets/Lora_400Regular.woff2', './assets/Lora_400Regular_Italic.woff2',
