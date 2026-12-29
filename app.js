@@ -113,9 +113,72 @@ for (const button of all('.qr')) {
   };
 }
 
-let active;
+// Load Spotify only after a listener requests a recording.
+let spotifyApi;
+function loadSpotify() {
+  if (!spotifyApi) {
+    spotifyApi = new Promise(resolve => {
+      const script = document.createElement('script');
+      const timer = setTimeout(() => resolve(null), 5000);
+      window.onSpotifyIframeApiReady = api => {
+        clearTimeout(timer);
+        spotifyApi = Promise.resolve(api);
+        resolve(api);
+      };
+      script.onerror = () => {
+        clearTimeout(timer);
+        spotifyApi = null;
+        resolve(null);
+      };
+      script.src = 'https://open.spotify.com/embed/iframe-api/v1';
+      document.head.append(script);
+    });
+  }
+  return spotifyApi;
+}
+
+let active, controller;
+async function openTrack(button, target) {
+  const api = await loadSpotify();
+  // Closing or switching removes this particular target, even on a rapid reopen.
+  if (!target.isConnected) return;
+  const title = button.dataset.label.slice(5);
+  const slot = target.parentElement;
+  if (api) {
+    try {
+      api.createController(target, {
+        uri: 'spotify:track:' + button.dataset.song, width: '100%', height: 152
+      }, player => {
+        if (!slot.isConnected) return player.destroy();
+        controller = player;
+        const frame = slot.querySelector('iframe');
+        if (frame) frame.title = title;
+        let requested = false;
+        player.addListener('ready', () => {
+          if (controller !== player || requested) return;
+          requested = true;
+          player.play();
+        });
+      });
+      return;
+    } catch {
+      controller?.destroy();
+      controller = null;
+    }
+  }
+  // Retain manual playback if the API script is unavailable.
+  const frame = document.createElement('iframe');
+  frame.title = title;
+  frame.src = 'https://open.spotify.com/embed/track/' + button.dataset.song;
+  frame.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+  slot.replaceChildren(frame);
+}
+
+
 function closePlayer() {
   if (!active) return;
+  controller?.destroy();
+  controller = null;
   active.closest('article').querySelector('.slot').replaceChildren();
   active.setAttribute('aria-expanded','false');
   active.setAttribute('aria-label',active.dataset.label);
@@ -133,14 +196,16 @@ for (const button of buttons) {
     button.setAttribute('aria-expanded','true');
     button.dataset.label = button.getAttribute('aria-label');
     button.setAttribute('aria-label',button.dataset.label.replace('Show','Close'));
-    const frame = document.createElement('iframe');
-    frame.title = button.dataset.label.slice(5);
-    frame.src = 'https://open.spotify.com/embed/track/' + button.dataset.song;
-    frame.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
-    button.closest('article').querySelector('.slot').append(frame);
+    const slot = document.createElement('div');
+    button.closest('article').querySelector('.slot').append(slot);
+    const target = document.createElement('div');
+    target.style.cssText = 'height:152px;margin-top:14px';
+    target.textContent = 'Loading Spotify…';
+    slot.append(target);
+    openTrack(button, target);
     const row = button.closest('.music');
     const bounds = row.getBoundingClientRect();
-    const bottom = frame.getBoundingClientRect().bottom;
+    const bottom = slot.getBoundingClientRect().bottom;
     if (bottom > innerHeight || bounds.top < barHeight + 55) {
       const move = Math.min(bounds.top - barHeight - 65, bottom - innerHeight + 16);
       scrollBy(0, move);
