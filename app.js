@@ -138,6 +138,35 @@ function loadSpotify() {
 }
 
 let active, controller;
+// Spotify reports playback state rather than a separate end event.
+// At completion the cursor can stop at the end or return to zero.
+function watchCompletion(player, button) {
+  const uri = 'spotify:track:' + button.dataset.song;
+  let started = false;
+  let nearEnd = false;
+  player.addListener('playback_started', ({data}) => {
+    if (data?.playingURI === uri) started = true;
+  });
+  player.addListener('playback_update', ({data}) => {
+    if (controller !== player || !data || data.isBuffering) return;
+    const {playingURI, duration, position, isPaused} = data;
+    if (playingURI && playingURI !== uri) return;
+    if (!Number.isFinite(position) || position < 0) return;
+    if (isPaused === false && duration > 0) started = true;
+    if (!started) return;
+    const atEnd = duration > 0 && position >= duration;
+    const stopped = isPaused && (position === 0 ? nearEnd :
+      duration > 0 && duration - position <= 150);
+    if (atEnd || stopped) {
+      const focused = button.closest('article').querySelector('.slot').contains(document.activeElement);
+      closePlayer();
+      if (focused) button.focus({preventScroll: true});
+      return;
+    }
+    if (duration > 0) nearEnd = position > 0 && duration - position <= 2000;
+  });
+}
+
 async function openTrack(button, target) {
   const api = await loadSpotify();
   // Closing or switching removes this particular target, even on a rapid reopen.
@@ -153,6 +182,7 @@ async function openTrack(button, target) {
         controller = player;
         const frame = slot.querySelector('iframe');
         if (frame) frame.title = title;
+        watchCompletion(player, button);
         let requested = false;
         player.addListener('ready', () => {
           if (controller !== player || requested) return;
