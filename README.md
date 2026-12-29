@@ -1,16 +1,55 @@
-# Chanted Mysteries of the Rosary
+<h1 align="center">Chanted Mysteries of the Rosary</h1>
 
-A static, installable guide to twenty mysteries, each with a Scripture excerpt, a recording, a Spotify link and a QR code. The four sets each have a playlist link. There are no build steps, API keys or tracking scripts.
+<p align="center"><em>A verse of Scripture, a sacred song, a little silence before each decade.</em></p>
 
-## Run and publish
+<p align="center">
+  <a href="https://mbaldwinsmith.github.io/rosary/"><img alt="Rosary · 20 mysteries" src="https://img.shields.io/badge/Rosary-20%20mysteries-17466C"></a>
+  <a href="#listening"><img alt="Spotify · 20 recordings" src="https://img.shields.io/badge/Spotify-20%20recordings-006360"></a>
+  <a href="#offline"><img alt="PWA · offline guide" src="https://img.shields.io/badge/PWA-offline%20guide-882C44"></a>
+  <a href="LICENSE"><img alt="Licence · MIT" src="https://img.shields.io/badge/licence-MIT-235A40"></a>
+</p>
 
-Run `python3 -m http.server 8000` from the repository and open http://localhost:8000/. On GitHub Pages, serve the root of main at https://mbaldwinsmith.github.io/rosary/. If moving the site, change the canonical and Open Graph URLs in index.html. Use HTTPS for installation outside localhost.
+<p align="center">
+  <a href="https://mbaldwinsmith.github.io/rosary/#s0"><img width="23%" src="assets/1.webp" alt="Joyful Mysteries — Mary holding the infant Jesus"></a>
+  <a href="https://mbaldwinsmith.github.io/rosary/#s1"><img width="23%" src="assets/2.webp" alt="Luminous Mysteries — a chalice, bread and grapes"></a>
+  <a href="https://mbaldwinsmith.github.io/rosary/#s2"><img width="23%" src="assets/3.webp" alt="Sorrowful Mysteries — the Cross and crown of thorns"></a>
+  <a href="https://mbaldwinsmith.github.io/rosary/#s3"><img width="23%" src="assets/4.webp" alt="Glorious Mysteries — a golden crown above a white rose"></a>
+</p>
 
-Select **Install guide** or use the browser’s install menu. Wait for **Ready offline**. After this, the readings, type, covers, navigation and codes work offline. The browser may evict stored data. Opening Spotify or using its player requires a connection. Embeds are loaded only when the player is opened. Playback and previews depend on Spotify and the browser.
+<p align="center"><strong><a href="https://mbaldwinsmith.github.io/rosary/">Open the Rosary</a></strong></p>
 
-## Maintenance and checks
+Contemplate the life of Christ through the eyes of his mother. Each mystery pairs a short Scripture reading with a recording in English, drawing on Orthodox chant, Anglican psalmody and Catholic hymnody.
 
-- Edit the static chapters in index.html. Keep each track URL, data-song ID and QR code in sync. Each canvas stores a base64-encoded 33×33 QR matrix, packed in row order from the high bit with zero padding at the end. The renderer supplies the quiet zone.
-- Bump the cache version in sw.js after changing any cached resource. List any new offline assets there. Close all tabs to let a waiting update activate.
-- Check Chromium's Application panel for manifest and worker errors. Reload offline, verify the four images and 20 readings, scan each QR, then reconnect and open the players. Direct links work without JavaScript.
-- Scripture excerpts from the public-domain World English Bible, Catholic Edition, with light punctuation and capitalisation edits. Local Lora subsets are distributed under the SIL Open Font License in assets/OFL.txt. Spotify recordings are hosted by Spotify and are outside this repository's licence.
+## Choose a set
+
+- [**Joyful · The Hidden God**](https://mbaldwinsmith.github.io/rosary/#s0) — From the Annunciation to the finding of Jesus in the Temple.
+- [**Luminous · The Lord of the Feast**](https://mbaldwinsmith.github.io/rosary/#s1) — From the waters of the Jordan to the table of the Last Supper.
+- [**Sorrowful · The Cruciform King**](https://mbaldwinsmith.github.io/rosary/#s2) — From the garden of Gethsemane to the foot of the Cross.
+- [**Glorious · The Radiant Garden**](https://mbaldwinsmith.github.io/rosary/#s3) — From the empty tomb to the Queen of Heaven.
+
+## Listening
+
+Read the verse slowly. Tap **▶** beside the song to open the Spotify player. When the last note fades, close the player with **×** and take up your beads.
+
+Each set has a playlist. You can also scan a QR code to open a single recording or the whole set on another device.
+
+## Offline
+
+Choose **Install guide** and wait for **Ready offline**. The readings, artwork and QR codes travel with you. Spotify needs an internet connection and may offer previews. Players load only when opened.
+
+<details>
+<summary><strong>Running and maintaining the guide</strong></summary>
+
+Serve the repository root with `python3 -m http.server 8000` and open [localhost:8000](http://localhost:8000/). No build step or API key is needed.
+
+GitHub Pages serves the root of `main`. If you move the guide, use HTTPS and update the canonical and Open Graph URLs in [index.html](index.html).
+
+- Keep each track URL, `data-song` ID and QR code in sync. Each `data-bits` value encodes a 33 × 33 QR matrix in Base64, packed row by row, high bit first, with zero padding at the end. [app.js](app.js) adds the quiet zone.
+- Update the asset list and bump the cache version in [sw.js](sw.js) when cached files change. Close all open copies of the guide before testing the update.
+- Check installation, reload offline, scan the 24 codes and test the players after reconnecting.
+
+</details>
+
+---
+
+Scripture excerpts from the [World English Bible, Catholic Edition](https://ebible.org/eng-web-c/) are lightly punctuated and capitalised for reading aloud. The guide uses [Lora](assets/OFL.txt) under the SIL Open Font License. The [MIT licence](LICENSE) covers the code. Spotify recordings remain with their respective rights holders.
