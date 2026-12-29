@@ -70,13 +70,27 @@ function updatePlace() {
 }
 addEventListener('scroll', updatePlace, {passive:true});
 addEventListener('hashchange', () => anchor(location.hash));
+const finalSet = sets[sets.length - 1];
+const finalJump = finalSet.querySelector('.jump');
+const footer = one('footer');
+function sizeEndSpace() {
+  const sticky = getComputedStyle(finalJump).position === 'sticky';
+  const style = getComputedStyle(finalSet);
+  const inset = barHeight + (sticky ? finalJump.offsetHeight : 0)
+    + parseFloat(style.paddingBottom) + parseFloat(style.borderBottomWidth)
+    + footer.offsetHeight + 5;
+  document.documentElement.style.setProperty('--end-inset', inset + 'px');
+}
 function relayout() {
   barHeight = offsets();
+  sizeEndSpace();
   if (selected && Math.abs(scrollY - anchorY) < 12) anchor(selected);
   else updatePlace();
 }
-new ResizeObserver(relayout).observe(bar);
+const layoutObserver = new ResizeObserver(relayout);
+for (const el of [bar, finalJump, footer]) layoutObserver.observe(el);
 addEventListener('resize', relayout);
+sizeEndSpace();
 anchor(location.hash);
 document.fonts.ready.then(relayout);
 

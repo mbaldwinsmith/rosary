@@ -86,3 +86,11 @@ article.current h3 b{outline:1px solid #b98e4f;outline-offset:3px}
  .music .qr{font-size:0;min-width:44px;height:44px;padding:0;border:none}
  .music .qr:after{content:"";width:22px;height:22px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M1 1h9v9H1zM3 3v5h5V3zM4.5 4.5h2v2h-2zM14 1h9v9h-9zM16 3v5h5V3zM17.5 4.5h2v2h-2zM1 14h9v9H1zM3 16v5h5v-5zM4.5 17.5h2v2h-2zM13 13h3v3h-3zM18 13h5v3h-5zM13 18h5v5h-2v-3h-3zM20 18h3v5h-3z'/%3E%3C/svg%3E") center/contain no-repeat}
 }
+
+/* Let the final decade reach the same position as every earlier one.
+   A player can expand into this space without moving the heading on close. */
+footer{padding-bottom:calc(50px + env(safe-area-inset-bottom))}
+main section:last-child .readings article:last-child{
+ min-height:calc(100vh - var(--end-inset, 180px));
+ min-height:calc(100dvh - var(--end-inset, 180px));
+}
