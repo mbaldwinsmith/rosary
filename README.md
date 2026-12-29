@@ -20,6 +20,8 @@
 
 Contemplate the life of Christ through the eyes of his mother. Each mystery pairs a short Scripture reading with a recording in English, drawing on Orthodox chant, Anglican psalmody and Catholic hymnody.
 
+Select any of the twenty Scripture references to open that verse in [Empyreum](https://www.empyreum.live/) in a new tab. The guide keeps your place and its original Catholic Edition excerpts. Empyreum opens the WEB British text in context.
+
 ## Choose a set
 
 - [**Joyful · The Hidden God**](https://mbaldwinsmith.github.io/rosary/#s0) — From the Annunciation to the finding of Jesus in the Temple.

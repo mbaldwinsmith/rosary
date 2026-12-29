@@ -33,7 +33,10 @@ canvas{display:block;margin:10px auto;max-width:100%;height:auto}
 article{padding:24px 0;border-top:1px solid var(--line)}
 h3{display:flex;align-items:baseline;font-size:clamp(1.38rem,3.7vw,1.75rem);gap:10px}
 h3 b{flex:none;border-radius:50%;background:var(--c);color:white;font:600 1rem/1.75 system-ui;width:1.75em;text-align:center}
-small{display:block;color:var(--gold);font-weight:650;letter-spacing:.06em;text-transform:uppercase;margin:13px 0 6px}
+small{display:block;color:var(--gold);font-weight:650;letter-spacing:.06em;text-transform:uppercase;margin:2px 0 0}
+.verse{font:inherit;letter-spacing:inherit;color:inherit;gap:5px;padding:0;line-height:1.4;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.verse svg{flex:none}
+.verse:hover,.verse:focus-visible{color:var(--c)}
 p{font-size:clamp(1.16rem,2.5vw,1.32rem);line-height:1.53;font-style:italic;text-wrap:pretty;color:#222936}
 strong{color:var(--c);font-size:1rem;font-weight:630}
 iframe{display:block;margin-top:14px;width:100%;height:152px;border:none;border-radius:12px}
